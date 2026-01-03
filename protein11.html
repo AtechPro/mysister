@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Mari Tangkap Makanan Protein!</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+    }
+    body {
+      background: radial-gradient(circle at top, #ffe6f7 0, #c2f2fc 40%, #b3e5fc 100%);
+      font-family: "Baloo 2", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #wrapper {
+      width: 100%;
+      max-width: 1200px;
+      padding: 10px;
+      text-align: center;
+    }
+    #titleBar {
+      background: linear-gradient(90deg, #ffb6c1, #ffecb3);
+      color: #5d4037;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: inline-block;
+      font-size: 1.1em;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      margin-bottom: 6px;
+    }
+    #topRow {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin-top: 6px;
+    }
+    #gameArea {
+      position: relative;
+      width: 80vw;
+      max-width: 900px;
+      height: 80vh;
+      min-height: 480px;
+      margin: 0 auto;
+      background: linear-gradient(#e3f2fd, #fffdf7);
+      border: 3px solid #ffb6c1;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      touch-action: none;
+    }
+    #player {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 60px;
+      font-size: 3em;
+      text-align: center;
+      cursor: grab;
+      touch-action: none;
+      text-shadow: 0 2px 0 #fff;
+    }
+    .food {
+      position: absolute;
+      font-size: 2.7em;
+      user-select: none;
+      text-shadow: 0 2px 0 #fff;
+    }
+    #gameOver {
+      position: absolute;
+      top: 32%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      text-align: center;
+      font-size: 1.4em;
+      padding: 18px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.97);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      display: none;
+      color: #5d4037;
+      border: 2px solid #ffca28;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 1.05em;
+      background: #fff3cd;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #ffe58f;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    #instruction {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      max-width: 260px;
+      font-size: 0.9em;
+      background: #e1f5fe;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid #81d4fa;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+    #instruction b {
+      color: #1565c0;
+    }
+    #lives {
+      position: absolute;
+      top: 46px;
+      left: 10px;
+      font-size: 1.1em;
+      background: #fce4ec;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #f48fb1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    #streak {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      font-size: 1.1em;
+      background: #e8f5e9;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #a5d6a7;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .btn {
+      margin-top: 10px;
+      padding: 7px 16px;
+      font-size: 0.85em;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #ffca28, #ffb74d);
+      cursor: pointer;
+      color: #4e342e;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+    .btn:hover {
+      background: linear-gradient(90deg, #ffb300, #ffa726);
+    }
+  </style>
+</head>
+<body>
+<div id="wrapper">
+  <div id="titleBar">🌈 Mari tangkap makanan berprotein tinggi! 💪</div>
+  <div id="topRow">
+    <div id="gameArea">
+      <div id="player">😋</div>
+      <div id="score">Skor: 0 / 7</div>
+      <div id="lives">Nyawa: ❤️❤️❤️</div>
+      <div id="streak">Bintang: ⭐0</div>
+      <div id="instruction">
+        <b>Arahan:</b><br>
+        Seret 😋 ke kiri/kanan.<br>
+        Tangkap: 🥚🥩🐟🍗🥛🍖🥜<br>
+        Jangan tangkap objek lain!
+      </div>
+      <div id="gameOver">
+        <span id="gameOverText"></span><br>
+        <button id="restartBtn" class="btn">Main lagi</button>
+      </div>
+
+      <!-- Optional kid-friendly sounds -->
+      <audio id="goodSound" src="good.mp3" preload="auto"></audio>
+      <audio id="badSound" src="bad.mp3" preload="auto"></audio>
+    </div>
+  </div>
+</div>
+
+<script>
+// Protein foods
+const proteinFoods = ['🥚','🥩','🐟','🍗','🥛','🍖','🥜'];
+
+// Non-protein: objek + sedikit makanan manis / buah bukan fokus protein[web:283][web:74]
+const nonProteinFoods = [
+  '🛞','🧱','🪨','🪵',
+  '🧸','⚽','🎲','🧩',
+  '📚','✏️','📏','📎',
+  '🪀','🎈','🎁','🪁',
+  '🧹','🧼','🪥','🪣',
+  '🍎','🍏',
+  '🍰','🎂','🧁',
+  '🍫','🍩','🍦'
+];
+
+let caughtProteins = {};
+proteinFoods.forEach(p => caughtProteins[p] = false);
+
+let score = 0;
+let playing = true;
+let lives = 3;
+let stars = 0;
+let fallSpeed = 5;
+
+const gameArea = document.getElementById('gameArea');
+const player = document.getElementById('player');
+const gameOverDiv = document.getElementById('gameOver');
+const gameOverText = document.getElementById('gameOverText');
+const scoreDiv = document.getElementById('score');
+const livesDiv = document.getElementById('lives');
+const streakDiv = document.getElementById('streak');
+const restartBtn = document.getElementById('restartBtn');
+
+const goodSound = document.getElementById('goodSound');
+const badSound = document.getElementById('badSound');
+
+let playerX = 0;
+
+// DRAG CONTROL (mouse + touch)[web:335][web:336]
+let dragging = false;
+let dragOffsetX = 0;
+
+function getRelativeX(clientX) {
+  const rect = gameArea.getBoundingClientRect();
+  let x = clientX - rect.left - dragOffsetX;
+  const maxX = rect.width - 60;
+  x = Math.max(0, Math.min(maxX, x));
+  return x;
+}
+
+function startDrag(e) {
+  e.preventDefault();
+  dragging = true;
+  player.style.cursor = 'grabbing';
+  const rect = player.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  dragOffsetX = clientX - rect.left;
+}
+
+function doDrag(e) {
+  if (!dragging || !playing) return;
+  e.preventDefault();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const newX = getRelativeX(clientX);
+  playerX = newX;
+  player.style.left = playerX + 'px';
+  player.style.transform = 'translateX(0)';
+}
+
+function endDrag() {
+  dragging = false;
+  player.style.cursor = 'grab';
+}
+
+player.addEventListener('mousedown', startDrag);
+window.addEventListener('mousemove', doDrag);
+window.addEventListener('mouseup', endDrag);
+
+player.addEventListener('touchstart', startDrag, {passive:false});
+window.addEventListener('touchmove', doDrag, {passive:false});
+window.addEventListener('touchend', endDrag);
+
+function playSafe(sound) {
+  if (!sound || !sound.src) return;
+  try {
+    sound.currentTime = 0;
+    sound.play().catch(() => {});
+  } catch (e) {}
+}
+
+function updateLivesUI() {
+  if (lives < 0) lives = 0;
+  livesDiv.textContent = 'Nyawa: ' + (lives > 0 ? '❤️'.repeat(lives) : '❌');
+}
+
+function updateStarsUI() {
+  streakDiv.textContent = 'Bintang: ⭐' + stars;
+}
+
+function hasAllProteins() {
+  for (const p of proteinFoods) {
+    if (!caughtProteins[p]) return false;
+  }
+  return true;
+}
+
+function proteinVariety() {
+  let c = 0;
+  for (const p of proteinFoods) {
+    if (caughtProteins[p]) c++;
+  }
+  return c;
+}
+
+// Prevent foods spawning too close horizontally
+let lastSpawnX = null;
+const MIN_DISTANCE_X = 80;
+
+function getSpawnX() {
+  const rect = gameArea.getBoundingClientRect();
+  const maxX = rect.width - 60;
+  let attempts = 0;
+  while (attempts < 20) {
+    const x = Math.floor(Math.random() * maxX);
+    if (lastSpawnX === null || Math.abs(x - lastSpawnX) >= MIN_DISTANCE_X) {
+      lastSpawnX = x;
+      return x;
+    }
+    attempts++;
+  }
+  const x = Math.floor(Math.random() * maxX);
+  lastSpawnX = x;
+  return x;
+}
+
+function spawnFoodAt(x, emoji, isProtein) {
+  const rect = gameArea.getBoundingClientRect();
+  const food = document.createElement('div');
+  food.className = 'food';
+  food.textContent = emoji;
+  food.dataset.protein = isProtein ? '1' : '0';
+  food.style.left = x + 'px';
+  food.style.top = '0px';
+  gameArea.appendChild(food);
+
+  let y = 0;
+
+  const interval = setInterval(() => {
+    if (!playing) {
+      clearInterval(interval);
+      food.remove();
+      return;
+    }
+
+    y += fallSpeed;
+    food.style.top = y + 'px';
+
+    const foodX = parseInt(food.style.left, 10);
+
+    const playerRect = player.getBoundingClientRect();
+    const gameRect = gameArea.getBoundingClientRect();
+    const playerLeft = playerRect.left - gameRect.left;
+    const playerRight = playerLeft + playerRect.width;
+    const playerTop = playerRect.top - gameRect.top;
+
+    if (y + 40 > playerTop && y < playerTop + playerRect.height &&
+        foodX + 40 > playerLeft && foodX < playerRight) {
+      if (food.dataset.protein === '1') {
+        const firstTime = !caughtProteins[emoji];
+        caughtProteins[emoji] = true;
+        if (firstTime) {
+          score += 1;
+          if (score > 7) score = 7;
+          scoreDiv.textContent = 'Skor: ' + score + ' / 7';
+        }
+        fallSpeed *= 1.1;
+        playSafe(goodSound);
+      } else {
+        playSafe(badSound);
+        lives -= 1;
+        updateLivesUI();
+        if (lives <= 0) {
+          endGame();
+        }
+      }
+      food.remove();
+      clearInterval(interval);
+    }
+
+    if (y >= rect.height) {
+      food.remove();
+      clearInterval(interval);
+    }
+  }, 20);
+}
+
+function spawnFood(emoji, isProtein) {
+  const x = getSpawnX();
+  spawnFoodAt(x, emoji, isProtein);
+}
+
+function endGame() {
+  playing = false;
+  if (hasAllProteins()) {
+    gameOverText.textContent = 'Tahniah! Anda sudah cukup protein! 🎉';
+    stars += 1;
+    updateStarsUI();
+  } else {
+    gameOverText.textContent = 'Belum cukup protein! Jom cuba lagi! 💪';
+  }
+  gameOverDiv.style.display = 'block';
+}
+
+// Non-protein loop – more items together as more proteins caught
+function nonProteinLoop() {
+  if (!playing) return;
+
+  const variety = proteinVariety();
+  let count = 1;
+  if (variety >= 2) count = 2;
+  if (variety >= 4) count = 3;
+
+  for (let i = 0; i < count; i++) {
+    const emoji = nonProteinFoods[Math.floor(Math.random() * nonProteinFoods.length)];
+    spawnFood(emoji, false);
+  }
+
+  setTimeout(nonProteinLoop, 700 + Math.random() * 400);
+}
+
+// Protein loop – NO repeat proteins until all 7 have been caught (score 7/7)[web:335][web:344]
+function proteinLoop() {
+  if (!playing) return;
+
+  const notCaught = proteinFoods.filter(p => !caughtProteins[p]);
+  let source;
+
+  if (notCaught.length > 0) {
+    // Belum cukup 7/7 → hanya spawn protein yang belum ditangkap
+    source = notCaught;
+  } else {
+    // Sudah 7/7 → boleh ulang mana-mana protein
+    source = proteinFoods;
+  }
+
+  const variety = proteinVariety();
+  let proteinCount = 1;
+  if (variety >= 3) proteinCount = 2; // lebih banyak protein serentak bila dah pandai
+
+  for (let i = 0; i < proteinCount; i++) {
+    const emoji = source[Math.floor(Math.random() * source.length)];
+    spawnFood(emoji, true);
+  }
+
+  setTimeout(proteinLoop, 5000);
+}
+
+function resetGame() {
+  score = 0;
+  scoreDiv.textContent = 'Skor: 0 / 7';
+  playing = true;
+  lives = 3;
+  fallSpeed = 5;
+  gameOverDiv.style.display = 'none';
+
+  const rect = gameArea.getBoundingClientRect();
+  playerX = (rect.width - 60) / 2;
+  player.style.left = playerX + 'px';
+  player.style.transform = 'translateX(0)';
+
+  proteinFoods.forEach(p => caughtProteins[p] = false);
+  document.querySelectorAll('.food').forEach(f => f.remove());
+  lastSpawnX = null;
+  updateLivesUI();
+  updateStarsUI();
+
+  nonProteinLoop();
+  proteinLoop();
+}
+
+restartBtn.addEventListener('click', () => {
+  resetGame();
+});
+
+window.addEventListener('load', () => {
+  const rect = gameArea.getBoundingClientRect();
+  playerX = (rect.width - 60) / 2;
+  player.style.left = playerX + 'px';
+  player.style.transform = 'translateX(0)';
+  updateLivesUI();
+  updateStarsUI();
+  nonProteinLoop();
+  proteinLoop();
+});
+</script>
+</body>
+</html>
